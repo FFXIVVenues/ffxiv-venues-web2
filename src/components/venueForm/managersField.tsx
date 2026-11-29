@@ -96,7 +96,7 @@ export const ManagersField = ({venueId, editable, value, onChange}: {venueId?: s
             </InputGroup>
             <FieldError>{shown}</FieldError>
         </> : <FieldDescription><Trans>These people can edit and delete this venue. To change managers, ask FFXIV Venues staff.</Trans></FieldDescription>}
-        {value.length > 0 && <ItemGroup>
+        {user !== null && value.length > 0 && <ItemGroup>
             {value.map(manager => <ManagerCard key={manager} id={manager} venueId={venueId} known={manager === user?.userId ? user : undefined} onRemove={editable ? () => remove(manager) : undefined} />)}
         </ItemGroup>}
     </Field>;

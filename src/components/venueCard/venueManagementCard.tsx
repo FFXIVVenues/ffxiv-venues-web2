@@ -1,7 +1,7 @@
 import type {VenueDto} from "@/lib/services/venues2/dtos/venueDto.ts";
 
 import React, {type ChangeEvent, memo, useCallback, useState} from 'react';
-import {CalendarClock, CalendarX, DoorClosed, DoorOpen, Eye, Pen, Plus, Trash} from "lucide-react";
+import {BadgeCheck, BadgeX, CalendarClock, CalendarX, DoorClosed, DoorOpen, Eye, Pen, Plus, Trash} from "lucide-react";
 import {Trans} from "@lingui/react/macro";
 import {Button} from "@/components/ui/shadcn/button.tsx";
 import {Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle} from "@/components/ui/shadcn/card.tsx";
@@ -26,9 +26,10 @@ type VenueManagementCardProps = {
   onOpenClick: Nullable<(venue: VenueDto) => void>;
   onCloseClick: Nullable<(venue: VenueDto) => void>;
   onDeleteClick: Nullable<(venue: VenueDto) => void>;
+  onApproveClick?: Nullable<(venue: VenueDto) => void>;
 }
 
-export const VenueManagementCard = memo(({ venue, onViewClick, onEditClick, onOpenClick, onCloseClick, onDeleteClick, className }: VenueManagementCardProps) => {
+export const VenueManagementCard = memo(({ venue, onViewClick, onEditClick, onOpenClick, onCloseClick, onDeleteClick, onApproveClick, className }: VenueManagementCardProps) => {
   const [confirmDelete, setConfirmDelete] = useState<boolean>(false);
   const onViewClickCallback = useCallback(() => onViewClick && onViewClick(venue), [venue, onViewClick]);
   const onOpenClickCallback = useCallback(() => onOpenClick && onOpenClick(venue), [venue, onOpenClick]);
@@ -40,6 +41,7 @@ export const VenueManagementCard = memo(({ venue, onViewClick, onEditClick, onOp
     onDeleteClick && onDeleteClick(venue);
   }, [venue, onDeleteClick]);
   const onDeleteConfirmCancel = useCallback(() => setConfirmDelete(false), []);
+  const onApproveClickCallback = useCallback(() => onApproveClick && onApproveClick(venue), [venue, onApproveClick]);
 
   // @ts-ignore
   return <>
@@ -119,6 +121,28 @@ export const VenueManagementCard = memo(({ venue, onViewClick, onEditClick, onOp
                 <Trans>Delete venue</Trans>
               </TooltipContent>
             </Tooltip> }
+
+          { onApproveClick && !venue.approved &&
+              <Tooltip>
+                <TooltipTrigger onClick={onApproveClickCallback} render={(props) =>
+                    <Button variant="secondary" className="flex-1 cursor-pointer" {...props}>
+                      <BadgeCheck /><span className="sr-only"><Trans>Approve venue</Trans></span>
+                    </Button> } />
+                <TooltipContent side="top" className="bg-muted text-muted-foreground">
+                  <Trans>Approve venue</Trans>
+                </TooltipContent>
+              </Tooltip> }
+
+          { onApproveClick && venue.approved &&
+              <Tooltip>
+                <TooltipTrigger onClick={onApproveClickCallback} render={(props) =>
+                    <Button variant="secondary" className="flex-1 cursor-pointer" {...props}>
+                      <BadgeX /><span className="sr-only"><Trans>Unapprove venue</Trans></span>
+                    </Button> } />
+                <TooltipContent side="top" className="bg-muted text-muted-foreground">
+                  <Trans>Unapprove venue</Trans>
+                </TooltipContent>
+              </Tooltip> }
         </div>
       </CardFooter>
     </Card>

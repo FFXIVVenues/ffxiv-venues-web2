@@ -43,7 +43,7 @@ export const EditVenuePage = () => {
         const original = toVenue(toDraft(venue as VenueDto));
         const changes = Object.fromEntries(Object.entries(next).filter(([key, value]) =>
             JSON.stringify(value) !== JSON.stringify(original[key as keyof VenueRequestDto])));
-        await updateVenue(venueId, changes);
+        if (Object.keys(changes).length) await updateVenue(venueId, changes);
         if (banner) await uploadBanner(venueId, banner);
         toast.success(t`Saved! Your changes are live.`);
     };
