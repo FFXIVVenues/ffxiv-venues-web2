@@ -28,7 +28,7 @@ export const TagPicker = ({options, descriptions, max, placeholder, value, onCha
     const label = (tag: string) => i18n._(options[tag]!);
 
     return <Combobox multiple items={Object.keys(options)} itemToStringLabel={label} value={selected} onValueChange={choose}>
-        <ComboboxChips ref={anchor}>
+        <ComboboxChips ref={anchor} className="in-[fieldset:disabled]:opacity-50">
             <ComboboxValue>
                {(chips: string[]) => <>
                    {chips.map(tag => <ComboboxChip key={tag}>{label(tag)}</ComboboxChip>)}

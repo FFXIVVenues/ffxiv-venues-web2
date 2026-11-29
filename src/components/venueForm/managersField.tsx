@@ -8,18 +8,20 @@ import {Button} from "@/components/ui/shadcn/button.tsx";
 import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/shadcn/avatar.tsx";
 import {getDiscordUser} from "@/lib/services/user/macros/getDiscordUser.ts";
 import type {User} from "@/lib/services/user/dtos/user.ts";
+import {useUser} from "@/lib/services/user/hooks/useUser.ts";
 
 const discordIdPattern = /^(?:<@!?)?(\d{17,20})>?$/;
 
 type Lookup = User | "checking" | "unknown" | "failed";
 
-const ManagerCard = ({id, venueId, onRemove}: {id: string; venueId: string; onRemove?: () => void}) => {
+const ManagerCard = ({id, venueId, known, onRemove}: {id: string; venueId?: string; known?: User; onRemove?: () => void}) => {
     const {t} = useLingui();
-    const [lookup, setLookup] = useState<Lookup>("checking");
+    const [lookup, setLookup] = useState<Lookup>(known ?? (venueId ? "checking" : "failed"));
 
     useEffect(() => {
+        if (known || !venueId) return;
         getDiscordUser(venueId, id).then(user => setLookup(user ?? "unknown"), () => setLookup("failed"));
-    }, [id, venueId]);
+    }, [id, venueId, known]);
 
     const found = typeof lookup === "object" ? lookup : null;
     const name = found?.nickname ?? id;
@@ -44,8 +46,9 @@ const ManagerCard = ({id, venueId, onRemove}: {id: string; venueId: string; onRe
     </Item>;
 };
 
-export const ManagersField = ({venueId, editable, value, onChange}: {venueId: string; editable: boolean; value: string[]; onChange: (value: string[]) => void}) => {
+export const ManagersField = ({venueId, editable, value, onChange}: {venueId?: string; editable: boolean; value: string[]; onChange: (value: string[]) => void}) => {
     const {t} = useLingui();
+    const user = useUser();
     const input = useRef<HTMLInputElement>(null);
     const [entry, setEntry] = useState("");
     const id = entry.trim().match(discordIdPattern)?.[1];
@@ -55,10 +58,12 @@ export const ManagersField = ({venueId, editable, value, onChange}: {venueId: st
     const add = async () => {
         if (!id || checking) return;
         if (value.includes(id)) return setEntry("");
-        setChecking(true);
-        const found = await getDiscordUser(venueId, id).catch(() => "failed");
-        setChecking(false);
-        if (found === null) return setUnknownId(id);
+        if (venueId) {
+            setChecking(true);
+            const found = await getDiscordUser(venueId, id).catch(() => "failed");
+            setChecking(false);
+            if (found === null) return setUnknownId(id);
+        }
         onChange([...value, id]);
         setEntry("");
     };
@@ -92,7 +97,7 @@ export const ManagersField = ({venueId, editable, value, onChange}: {venueId: st
             <FieldError>{shown}</FieldError>
         </> : <FieldDescription><Trans>These people can edit and delete this venue. To change managers, ask FFXIV Venues staff.</Trans></FieldDescription>}
         {value.length > 0 && <ItemGroup>
-            {value.map(manager => <ManagerCard key={manager} id={manager} venueId={venueId} onRemove={editable ? () => remove(manager) : undefined} />)}
+            {value.map(manager => <ManagerCard key={manager} id={manager} venueId={venueId} known={manager === user?.userId ? user : undefined} onRemove={editable ? () => remove(manager) : undefined} />)}
         </ItemGroup>}
     </Field>;
 };

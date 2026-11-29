@@ -13,11 +13,10 @@ import {toDraft, toVenue} from "@/components/venueForm/venueDraft.ts";
 import {uploadBanner} from "@/lib/services/venues2/uploadBanner.ts";
 import {LoginPrompt} from "@/components/venueForm/loginPrompt.tsx";
 import {useUser} from "@/lib/services/user/hooks/useUser.ts";
-import {useCanEditManagers} from "@/lib/services/user/hooks/useCanEditManagers.ts";
 import {ArrowLeft} from "lucide-react";
 import {Button} from "@/components/ui/shadcn/button.tsx";
-import {useCanEdit} from "@/lib/services/user/hooks/useCanEdit.ts";
 import {NoUser} from "@/lib/services/user/macros/getUser.ts";
+import {useVenuePermissions, VenuePermission} from "@/components/venueForm/venuePermissions.ts";
 
 
 export const EditVenuePage = () => {
@@ -27,9 +26,8 @@ export const EditVenuePage = () => {
     const navigate = useNavigate();
     const [venue, setVenue] = useState<VenueDto | "loading" | "missing">("loading");
     const loaded = venue != "loading" && venue != "missing" ? venue : null;
-    const canEdit = useCanEdit(loaded as VenueDto);
-    const canEditManagers = useCanEditManagers(loaded) ?? false;
-    const isManager = !!user && !!loaded?.managers.includes(user.userId);
+    const permissions = useVenuePermissions(loaded);
+    const canChangeAnything = permissions?.some(permission => permission !== VenuePermission.ViewManagers);
 
     useEffect(() => {
         setVenue("loading");
@@ -60,13 +58,13 @@ export const EditVenuePage = () => {
         <DefaultPageLayout.Page>
             <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
                 <VeniHeader title={<Trans>Let's update your venue! <span aria-hidden="true">❤️</span></Trans>} subtitle={<Trans>Change anything you like and I'll save it for you</Trans>} />
-                {user === null || venue === "loading"
+                {user === null || venue === "loading" || !permissions
                     ? <p className="text-sm text-muted-foreground"><Trans>Fetching your venue...</Trans></p>
                     : user === NoUser
                     ? <LoginPrompt />
-                    : !canEdit && !canEditManagers
+                    : !canChangeAnything
                     ? <Navigate to="/" />
-                    : <VenueForm venue={venue} showManagersControl={canEditManagers || isManager} managersEditable={canEditManagers} submitLabel={<Trans>Save changes</Trans>} onSubmit={save} />}
+                    : <VenueForm venue={venue} permissions={permissions} submitLabel={<Trans>Save changes</Trans>} onSubmit={save} />}
             </div>
         </DefaultPageLayout.Page>
     </DefaultPageLayout>;

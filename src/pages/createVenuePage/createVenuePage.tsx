@@ -13,12 +13,14 @@ import {useUser} from "@/lib/services/user/hooks/useUser.ts";
 import {ArrowLeft} from "lucide-react";
 import {Button} from "@/components/ui/shadcn/button.tsx";
 import {NoUser} from "@/lib/services/user/macros/getUser.ts";
+import {useNewVenuePermissions} from "@/components/venueForm/venuePermissions.ts";
 
 export const CreateVenuePage = () => {
     const {t} = useLingui();
     const user = useUser();
     const navigate = useNavigate();
     const [created, setCreated] = useState(false);
+    const permissions = useNewVenuePermissions();
 
     const create = async (venue: VenueRequestDto, banner: Blob | null) => {
         const {id} = await createVenue(venue);
@@ -42,7 +44,7 @@ export const CreateVenuePage = () => {
                     ? <LoginPrompt />
                     : created
                     ? <p className="text-muted-foreground"><Trans>Thanks! I've sent your venue off for approval. You can still make changes while you wait from <Link to="/venue/manage" className="underline">your venues</Link>.</Trans></p>
-                    : <VenueForm submitLabel={<Trans>Create venue</Trans>} onSubmit={create} />}
+                    : <VenueForm initialManagers={[user.userId]} permissions={permissions} submitLabel={<Trans>Create venue</Trans>} onSubmit={create} />}
             </div>
         </DefaultPageLayout.Page>
     </DefaultPageLayout>;
