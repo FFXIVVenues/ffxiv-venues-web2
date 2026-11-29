@@ -1,7 +1,7 @@
 import type {VenueDto} from "@/lib/services/venues2/dtos/venueDto.ts";
 
 import React, {type ChangeEvent, memo, useCallback, useState} from 'react';
-import {BadgeCheck, BadgeX, CalendarClock, CalendarX, DoorClosed, DoorOpen, Eye, Pen, Plus, Trash} from "lucide-react";
+import {BadgeCheck, BadgeX, DoorClosed, DoorOpen, Eye, Pen, Trash} from "lucide-react";
 import {Trans} from "@lingui/react/macro";
 import {Button} from "@/components/ui/shadcn/button.tsx";
 import {Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle} from "@/components/ui/shadcn/card.tsx";

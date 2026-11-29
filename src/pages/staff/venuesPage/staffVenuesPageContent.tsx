@@ -14,7 +14,7 @@ import {VenueManagementCard} from "@/components/venueCard/venueManagementCard.ts
 import {approveVenue} from "@/lib/services/venues2/approveVenue.ts";
 import {canApprove} from "@/lib/services/user/macros/canApprove.ts";
 
-export const StaffVenuesPageContent = ({search, pendingOnly}: { search: string, pendingOnly: boolean }) => {
+export const StaffVenuesPageContent = ({search, pendingOnly, managerId}: { search: string, pendingOnly: boolean, managerId: string }) => {
   const navigate = useNavigate();
   const user = use(getUser());
   const authorization = use(getAuthorization());
@@ -24,8 +24,9 @@ export const StaffVenuesPageContent = ({search, pendingOnly}: { search: string, 
     let filter = `((${authorization?.edit}) or (${authorization?.editManagers}) or (${authorization?.editApproval}) or (${authorization?.delete}))`;
     if (search) filter += `and (contains(tolower(Name), '${search}'))`
     if (pendingOnly) filter += ` and (approved eq false)`
+    if (managerId) filter += ` and (managers/any(m: m eq '${managerId}'))`
     getVenues(filter).then(setVenues);
-  }, [ search, pendingOnly, authorization.edit, authorization.editManagers, authorization.editApproval, authorization.delete ]);
+  }, [ search, pendingOnly, managerId, authorization.edit, authorization.editManagers, authorization.editApproval, authorization.delete ]);
 
   const onViewClickCallback = useCallback((venue: VenueDto) => navigate(`/venue/${venue.id}`), [navigate]);
   const onEditClickCallback = useCallback((venue: VenueDto) => navigate(`/venue/${venue.id}/edit`), [navigate]);
