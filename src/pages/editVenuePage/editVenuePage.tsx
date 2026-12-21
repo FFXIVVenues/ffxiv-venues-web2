@@ -17,6 +17,8 @@ import {ArrowLeft} from "lucide-react";
 import {Button} from "@/components/ui/shadcn/button.tsx";
 import {NoUser} from "@/lib/services/user/macros/getUser.ts";
 import {useVenuePermissions, VenuePermission} from "@/components/venueForm/venuePermissions.ts";
+import type {VenueDraft} from "@/components/venueForm/venueDraft.ts";
+import {VenuePreviewButton} from "@/components/venueDrawer2/venuePreviewButton.tsx";
 
 
 export const EditVenuePage = () => {
@@ -28,6 +30,7 @@ export const EditVenuePage = () => {
     const loaded = venue != "loading" && venue != "missing" ? venue : null;
     const permissions = useVenuePermissions(loaded);
     const canChangeAnything = permissions?.some(permission => permission !== VenuePermission.ViewManagers);
+    const [draft, setDraft] = useState<VenueDraft | null>(null);
 
     useEffect(() => {
         setVenue("loading");
@@ -54,6 +57,7 @@ export const EditVenuePage = () => {
                 <ArrowLeft className="size-4"/>
                 <span className="mt-0.5"><Trans>Back to my venues</Trans></span>
             </Button>
+            {draft && <VenuePreviewButton draft={draft} banner={loaded?.banner} />}
         </DefaultPageLayout.Panel>
         <DefaultPageLayout.Page>
             <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
@@ -64,7 +68,7 @@ export const EditVenuePage = () => {
                     ? <LoginPrompt />
                     : !canChangeAnything
                     ? <Navigate to="/" />
-                    : <VenueForm venue={venue} permissions={permissions} submitLabel={<Trans>Save changes</Trans>} onSubmit={save} />}
+                    : <VenueForm venue={venue} permissions={permissions} submitLabel={<Trans>Save changes</Trans>} onSubmit={save} onDraftChange={setDraft} />}
             </div>
         </DefaultPageLayout.Page>
     </DefaultPageLayout>;

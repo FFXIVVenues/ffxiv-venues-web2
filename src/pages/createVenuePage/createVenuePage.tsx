@@ -14,6 +14,8 @@ import {ArrowLeft} from "lucide-react";
 import {Button} from "@/components/ui/shadcn/button.tsx";
 import {NoUser} from "@/lib/services/user/macros/getUser.ts";
 import {useNewVenuePermissions} from "@/components/venueForm/venuePermissions.ts";
+import type {VenueDraft} from "@/components/venueForm/venueDraft.ts";
+import {VenuePreviewButton} from "@/components/venueDrawer2/venuePreviewButton.tsx";
 
 export const CreateVenuePage = () => {
     const {t} = useLingui();
@@ -21,6 +23,7 @@ export const CreateVenuePage = () => {
     const navigate = useNavigate();
     const [created, setCreated] = useState(false);
     const permissions = useNewVenuePermissions();
+    const [draft, setDraft] = useState<VenueDraft | null>(null);
 
     const create = async (venue: VenueRequestDto, banner: Blob | null) => {
         const {id} = await createVenue(venue);
@@ -34,6 +37,7 @@ export const CreateVenuePage = () => {
                 <ArrowLeft className="size-4"/>
                 <span className="mt-0.5"><Trans>Back to my venues</Trans></span>
             </Button>
+            {draft && !created && <VenuePreviewButton draft={draft} />}
         </DefaultPageLayout.Panel>
         <DefaultPageLayout.Page>
             <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
@@ -44,7 +48,7 @@ export const CreateVenuePage = () => {
                     ? <LoginPrompt />
                     : created
                     ? <p className="text-muted-foreground"><Trans>Thanks! I've sent your venue off for approval. You can still make changes while you wait from <Link to="/venue/manage" className="underline">your venues</Link>.</Trans></p>
-                    : <VenueForm initialManagers={[user.userId]} permissions={permissions} submitLabel={<Trans>Create venue</Trans>} onSubmit={create} />}
+                    : <VenueForm initialManagers={[user.userId]} permissions={permissions} submitLabel={<Trans>Create venue</Trans>} onSubmit={create} onDraftChange={setDraft} />}
             </div>
         </DefaultPageLayout.Page>
     </DefaultPageLayout>;

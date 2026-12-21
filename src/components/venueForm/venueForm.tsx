@@ -1,6 +1,6 @@
 import type {VenueDto, VenueRequestDto} from "@/lib/services/venues2/dtos/venueDto.ts";
 import {Trans, useLingui} from "@lingui/react/macro";
-import type {ReactNode} from "react";
+import {type ReactNode, useEffect} from "react";
 import {Field, FieldContent, FieldDescription, FieldGroup, FieldLabel, FieldLegend, FieldSet} from "@/components/ui/shadcn/field.tsx";
 import {Globe, X} from "lucide-react";
 import {Button} from "@/components/ui/shadcn/button.tsx";
@@ -20,15 +20,17 @@ import {ManagersField} from "@/components/venueForm/managersField.tsx";
 import {useVenueForm} from "@/components/venueForm/useVenueForm.ts";
 import {VenuePermission} from "@/components/venueForm/venuePermissions.ts";
 
-export const VenueForm = ({venue, initialManagers, permissions, submitLabel, onSubmit}: {
+export const VenueForm = ({venue, initialManagers, permissions, submitLabel, onSubmit, onDraftChange}: {
     venue?: VenueDto,
     initialManagers?: string[],
     permissions: VenuePermission[],
     submitLabel: ReactNode,
     onSubmit: (venue: VenueRequestDto, banner: Blob | null) => Promise<void>,
+    onDraftChange?: (draft: VenueDraft) => void,
 }) => {
     const {t} = useLingui();
     const {draft, set, legacyTags, removeTag, saving, submit} = useVenueForm(venue, onSubmit, initialManagers);
+    useEffect(() => onDraftChange?.(draft), [draft, onDraftChange]);
     const can = (permission: VenuePermission) => permissions.includes(permission);
 
     const locationTypes = {House: t`House`, Apartment: t`Apartment`, Room: t`Room`, Other: t({message: `Other`, comment: `Property type: a location that isn't a house, apartment or room`})};

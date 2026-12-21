@@ -10,6 +10,7 @@ import {Button} from "@/components/ui/shadcn/button.tsx";
 import {useScheduleOverrides} from "@/components/scheduleOverrides/useScheduleOverrides.ts";
 import {OverrideForm} from "@/components/scheduleOverrides/overrideForm.tsx";
 import {OverridesTable} from "@/components/scheduleOverrides/overridesTable.tsx";
+import {UpcomingSessions} from "@/components/scheduleOverrides/upcomingSessions.tsx";
 import {NoUser} from "@/lib/services/user/macros/getUser.ts";
 
 export const VenueClosuresPage = () => {
@@ -39,6 +40,7 @@ export const VenueClosuresPage = () => {
                     ? <VenueClosuresNotManager />
                     : <>
                         <OverrideForm open={false} defaultHours={24} overrides={overrides} saving={saving} onAdd={closure => add(closure, t`Saved! Your closure is live.`)} />
+                        <UpcomingSessions schedule={venue.schedule} overrides={overrides} saving={saving} onClose={closure => add(closure, t`Saved! Your closure is live.`)} />
                         <OverridesTable overrides={overrides} saving={saving} onCancel={cancel} />
                     </>}
             </div>
