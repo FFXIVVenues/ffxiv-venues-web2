@@ -1,7 +1,16 @@
 import type {VenueDto, VenueRequestDto} from "@/lib/services/venues2/dtos/venueDto.ts";
 import {Trans, useLingui} from "@lingui/react/macro";
 import {type ReactNode, type SubmitEventHandler, useState} from "react";
-import {Field, FieldContent, FieldDescription, FieldGroup, FieldLabel, FieldLegend, FieldSet} from "@/components/ui/shadcn/field.tsx";
+import {
+    Field,
+    FieldContent,
+    FieldDescription,
+    FieldGroup,
+    FieldLabel,
+    FieldLegend,
+    FieldSeparator,
+    FieldSet
+} from "@/components/ui/shadcn/field.tsx";
 import {Globe, X} from "lucide-react";
 import {Button} from "@/components/ui/shadcn/button.tsx";
 import {Input} from "@/components/ui/shadcn/input.tsx";
@@ -55,7 +64,11 @@ export const VenueForm = ({venue, submitLabel, onSubmit, showManagersControl, ma
     return <form className="flex flex-col gap-8" onSubmit={submit}>
         <FieldSet>
             <FieldLegend><Trans>The basics</Trans></FieldLegend>
+            <FieldDescription>
+                Your promotional pieces
+            </FieldDescription>
             <FieldGroup>
+                <BannerPicker current={venue?.banner ?? undefined} value={draft.banner} onChange={banner => set({banner})} />
                 <Field>
                     <FieldLabel htmlFor="venue-name"><Trans>Venue name</Trans></FieldLabel>
                     <Input id="venue-name" required value={draft.name} onChange={e => set({name: e.target.value})} placeholder={t`What's your venue called?`} />
@@ -67,8 +80,13 @@ export const VenueForm = ({venue, submitLabel, onSubmit, showManagersControl, ma
             </FieldGroup>
         </FieldSet>
 
+        <FieldSeparator />
+
         <FieldSet>
             <FieldLegend><Trans>Where to find you</Trans></FieldLegend>
+            <FieldDescription>
+                The main location of your venue
+            </FieldDescription>
             <FieldGroup>
                 <Field>
                     <FieldLabel htmlFor="venue-type"><Trans>Property type</Trans></FieldLabel>
@@ -126,8 +144,13 @@ export const VenueForm = ({venue, submitLabel, onSubmit, showManagersControl, ma
             </FieldGroup>
         </FieldSet>
 
+        <FieldSeparator />
+
         <FieldSet>
             <FieldLegend><Trans>The vibe</Trans></FieldLegend>
+            <FieldDescription>
+                All details about your venues environment and entertainments
+            </FieldDescription>
             <FieldGroup>
                 <Field orientation="horizontal">
                     <Switch id="venue-sfw" checked={draft.sfw} onCheckedChange={sfw => set({sfw})} />
@@ -139,17 +162,17 @@ export const VenueForm = ({venue, submitLabel, onSubmit, showManagersControl, ma
                 <Field>
                     <FieldLabel><Trans>Scenes</Trans></FieldLabel>
                     <TagPicker options={scenes} max={2} placeholder={t`Search scenes...`} value={draft.tags} onChange={tags => set({tags})} />
-                    <FieldDescription><Trans>Pick up to 2 that fit best <span aria-hidden="true">🙂</span></Trans></FieldDescription>
+                    <FieldDescription><Trans>Pick up to 2 that fit best</Trans></FieldDescription>
                 </Field>
                 <Field>
                     <FieldLabel><Trans>Features</Trans></FieldLabel>
                     <TagPicker options={features} descriptions={tagDescriptions} placeholder={t`Search features...`} value={draft.tags} onChange={tags => set({tags})} />
-                    <FieldDescription><Trans>Tap everything your venue offers <span aria-hidden="true">😊</span></Trans></FieldDescription>
+                    <FieldDescription><Trans>Tap everything your venue offers</Trans></FieldDescription>
                 </Field>
                 <Field>
                     <FieldLabel><Trans>Games</Trans></FieldLabel>
                     <TagPicker options={games} descriptions={tagDescriptions} placeholder={t`Search games...`} value={draft.tags} onChange={tags => set({tags})} />
-                    <FieldDescription><Trans>Anything guests can join in on.</Trans></FieldDescription>
+                    <FieldDescription><Trans>Anything guests can join in on</Trans></FieldDescription>
                 </Field>
 
                 {legacyTags.length > 0 && <Field>
@@ -167,8 +190,13 @@ export const VenueForm = ({venue, submitLabel, onSubmit, showManagersControl, ma
             </FieldGroup>
         </FieldSet>
 
+        <FieldSeparator />
+
         <FieldSet>
             <FieldLegend><Trans>Your links</Trans></FieldLegend>
+            <FieldDescription>
+                Further information and socials for your venue
+            </FieldDescription>
             <FieldGroup>
                 <DiscordField value={draft.discord} onChange={discord => set({discord})} />
                 <Field>
@@ -181,22 +209,28 @@ export const VenueForm = ({venue, submitLabel, onSubmit, showManagersControl, ma
             </FieldGroup>
         </FieldSet>
 
+        <FieldSeparator />
+
         <FieldSet>
             <FieldLegend><Trans>Opening hours</Trans></FieldLegend>
+            <FieldDescription><Trans>Your schedule for staffed openings for your venue. </Trans></FieldDescription>
             <FieldGroup>
                 <ScheduleBuilder slots={draft.slots} timeZone={draft.timeZone} onChange={set} />
             </FieldGroup>
         </FieldSet>
 
-        <BannerPicker current={venue?.banner ?? undefined} value={draft.banner} onChange={banner => set({banner})} />
+        {showManagersControl && venue && <>
+          <FieldSeperator />
+          <FieldSet>
+              <FieldLegend><Trans>Managers</Trans></FieldLegend>
+              <FieldGroup>
+                  <ManagersField venueId={venue.id} editable={managersEditable ?? false} value={draft.managers} onChange={managers => set({managers})} />
+              </FieldGroup>
+          </FieldSet>
+        </>}
 
-        {showManagersControl && venue && <FieldSet>
-            <FieldLegend><Trans>Managers</Trans></FieldLegend>
-            <FieldGroup>
-                <ManagersField venueId={venue.id} editable={managersEditable ?? false} value={draft.managers} onChange={managers => set({managers})} />
-            </FieldGroup>
-        </FieldSet>}
+      <FieldSeparator />
 
-        <Button type="submit" disabled={saving} className="w-fit">{submitLabel}</Button>
+      <Button type="submit" disabled={saving} className="w-fit">{submitLabel}</Button>
     </form>;
 };

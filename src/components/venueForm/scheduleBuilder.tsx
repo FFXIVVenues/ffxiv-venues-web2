@@ -6,7 +6,7 @@ import {Selector} from "@/components/venueForm/selector.tsx";
 import {Day} from "@/lib/model/day.ts";
 import {timeZones} from "@/lib/model/venueOptions.ts";
 import {newSlot, type Slot, slotError} from "@/components/venueForm/scheduleSlots.ts";
-import {SlotRow} from "@/components/venueForm/slotRow.tsx";
+import {ScheduleSlot} from "@/components/venueForm/scheduleSlot.tsx";
 
 export const ScheduleBuilder = ({slots, timeZone, onChange}: {
     slots: Slot[];
@@ -34,7 +34,7 @@ export const ScheduleBuilder = ({slots, timeZone, onChange}: {
                 <span><Trans>Opens</Trans></span>
                 <span><Trans>Closes</Trans></span>
             </div>
-            {slots.map(slot => <SlotRow key={slot.id} slot={slot} error={slotError(slot, slots)} onChange={changes => update(slot.id, changes)} onRemove={() => remove(slot.id)} />)}
+            {slots.map(slot => <ScheduleSlot key={slot.id} slot={slot} error={slotError(slot, slots)} onChange={changes => update(slot.id, changes)} onRemove={() => remove(slot.id)} />)}
         </div>}
 
         <Button type="button" variant="outline" size="sm" className="w-fit" onClick={add}>

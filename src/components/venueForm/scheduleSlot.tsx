@@ -9,7 +9,7 @@ import {Selector} from "@/components/venueForm/selector.tsx";
 import {toCalendarDate, upcomingDates} from "@/lib/utils/dates.ts";
 import {dayNames, firstStartDate, needsStartDate, type Repeat, repeatLabels, type Slot} from "@/components/venueForm/scheduleSlots.ts";
 
-export const SlotRow = ({slot, error, onChange, onRemove}: {
+export const ScheduleSlot = ({slot, error, onChange, onRemove}: {
     slot: Slot;
     error: MessageDescriptor | null;
     onChange: (changes: Partial<Slot>) => void;

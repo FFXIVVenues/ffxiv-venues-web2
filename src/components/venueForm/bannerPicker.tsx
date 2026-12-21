@@ -47,7 +47,7 @@ export const BannerPicker = ({current, value, onChange}: {
             }
         </label>
         <input id="venue-banner" type="file" accept="image/*" className="sr-only" onChange={e => pick(e.target.files?.[0])} />
-        <FieldDescription><Trans>Any image works; banners are 600x300 and I'll handle the scaling and cropping for you <span aria-hidden="true">❤️</span></Trans></FieldDescription>
+        <FieldDescription><Trans>Any image works; banners are 600x300 and scaling and cropping will be handled for you</Trans></FieldDescription>
         {unreadable && <FieldError><Trans>I couldn't read that image. Try a PNG, JPEG or WebP.</Trans></FieldError>}
     </Field>;
 };
