@@ -1,6 +1,6 @@
 import type {VenueDto, VenueRequestDto} from "@/lib/services/venues2/dtos/venueDto.ts";
 import {Trans, useLingui} from "@lingui/react/macro";
-import {type ReactNode, type SubmitEventHandler, useState} from "react";
+import {type ReactNode, useEffect} from "react";
 import {
     Field,
     FieldContent,
@@ -23,43 +23,26 @@ import {InputGroup, InputGroupAddon, InputGroupInput} from "@/components/ui/shad
 import {DiscordField} from "@/components/venueForm/discordField.tsx";
 import {ScheduleBuilder} from "@/components/venueForm/scheduleBuilder.tsx";
 import {BannerPicker} from "@/components/venueForm/bannerPicker.tsx";
-import {toDraft, toVenue, type VenueDraft} from "@/components/venueForm/venueDraft.ts";
+import type {VenueDraft} from "@/components/venueForm/venueDraft.ts";
 import {Badge} from "@/components/ui/shadcn/badge.tsx";
-import {toast} from "sonner";
-import {saveError} from "@/components/venueForm/saveError.ts";
 import {ManagersField} from "@/components/venueForm/managersField.tsx";
+import {useVenueForm} from "@/components/venueForm/useVenueForm.ts";
+import {VenuePermission} from "@/components/venueForm/venuePermissions.ts";
 
-export const VenueForm = ({venue, submitLabel, onSubmit, showManagersControl, managersEditable}: {
+export const VenueForm = ({venue, initialManagers, permissions, submitLabel, onSubmit, onDraftChange}: {
     venue?: VenueDto,
+    initialManagers?: string[],
+    permissions: VenuePermission[],
     submitLabel: ReactNode,
     onSubmit: (venue: VenueRequestDto, banner: Blob | null) => Promise<void>,
-    showManagersControl?: boolean,
-    managersEditable?: boolean
+    onDraftChange?: (draft: VenueDraft) => void,
 }) => {
     const {t} = useLingui();
-    const [draft, setDraft] = useState(() => toDraft(venue));
-    const set = (changes: Partial<VenueDraft>) => setDraft(draft => ({...draft, ...changes}));
-
-    const isOffered = (tag: string) => [scenes, features, games].some(options => tag in options);
-    const legacyTags = draft.tags.filter(tag => !isOffered(tag));
-    const removeTag = (tag: string) => set({tags: draft.tags.filter(other => other !== tag)});
+    const {draft, set, legacyTags, removeTag, saving, submit} = useVenueForm(venue, onSubmit, initialManagers);
+    useEffect(() => onDraftChange?.(draft), [draft, onDraftChange]);
+    const can = (permission: VenuePermission) => permissions.includes(permission);
 
     const locationTypes = {House: t`House`, Apartment: t`Apartment`, Room: t`Room`, Other: t({message: `Other`, comment: `Property type: a location that isn't a house, apartment or room`})};
-
-    const [saving, setSaving] = useState(false);
-    const [savedBanner, setSavedBanner] = useState<Blob | null>(null);
-    const submit: SubmitEventHandler<HTMLFormElement> = async e => {
-        e.preventDefault();
-        setSaving(true);
-        try {
-            await onSubmit(toVenue(draft), draft.banner === savedBanner ? null : draft.banner);
-            setSavedBanner(draft.banner);
-        } catch (error) {
-            toast.error(saveError(error));
-        } finally {
-            setSaving(false);
-        }
-    };
 
     return <form className="flex flex-col gap-8" onSubmit={submit}>
         <FieldSet>
@@ -69,20 +52,23 @@ export const VenueForm = ({venue, submitLabel, onSubmit, showManagersControl, ma
             </FieldDescription>
             <FieldGroup>
                 <BannerPicker current={venue?.banner ?? undefined} value={draft.banner} onChange={banner => set({banner})} />
+              {/*<FieldSet disabled={!can(VenuePermission.EditBanner)}>*/}
+              {/*  <BannerPicker current={venue?.banner ?? undefined} value={draft.banner} onChange={banner => set({banner})} />*/}
+              {/*</FieldSet>*/}
                 <Field>
                     <FieldLabel htmlFor="venue-name"><Trans>Venue name</Trans></FieldLabel>
-                    <Input id="venue-name" required value={draft.name} onChange={e => set({name: e.target.value})} placeholder={t`What's your venue called?`} />
+                    <Input id="venue-name" required disabled={!can(VenuePermission.EditName)} value={draft.name} onChange={e => set({name: e.target.value})} placeholder={t`What's your venue called?`} />
                 </Field>
                 <Field>
                     <FieldLabel htmlFor="venue-description"><Trans>Description</Trans></FieldLabel>
-                    <Textarea id="venue-description" rows={5} value={draft.description} onChange={e => set({description: e.target.value})} placeholder={t`Give guests something to read when they click your venue...`} />
+                    <Textarea id="venue-description" rows={5} disabled={!can(VenuePermission.EditDescription)} value={draft.description} onChange={e => set({description: e.target.value})} placeholder={t`Give guests something to read when they click your venue...`} />
                 </Field>
             </FieldGroup>
         </FieldSet>
 
         <FieldSeparator />
 
-        <FieldSet>
+        <FieldSet disabled={!can(VenuePermission.EditLocation)}>
             <FieldLegend><Trans>Where to find you</Trans></FieldLegend>
             <FieldDescription>
                 The main location of your venue
@@ -135,7 +121,7 @@ export const VenueForm = ({venue, submitLabel, onSubmit, showManagersControl, ma
                 </Field>}
 
                 {draft.locationType === "Apartment" && <Field orientation="horizontal">
-                    <Switch id="venue-subdivision" checked={draft.subdivision} onCheckedChange={subdivision => set({subdivision})} />
+                    <Switch id="venue-subdivision" disabled={!can(VenuePermission.EditLocation)} checked={draft.subdivision} onCheckedChange={subdivision => set({subdivision})} />
                     <FieldContent>
                         <FieldLabel htmlFor="venue-subdivision"><Trans>Subdivision</Trans></FieldLabel>
                         <FieldDescription><Trans>Is your apartment in the ward's subdivision?</Trans></FieldDescription>
@@ -153,46 +139,48 @@ export const VenueForm = ({venue, submitLabel, onSubmit, showManagersControl, ma
             </FieldDescription>
             <FieldGroup>
                 <Field orientation="horizontal">
-                    <Switch id="venue-sfw" checked={draft.sfw} onCheckedChange={sfw => set({sfw})} />
+                    <Switch id="venue-sfw" disabled={!can(VenuePermission.EditSfw)} checked={draft.sfw} onCheckedChange={sfw => set({sfw})} />
                     <FieldContent>
                         <FieldLabel htmlFor="venue-sfw"><Trans>SFW on entry</Trans></FieldLabel>
                         <FieldDescription><Trans>On means no nudity or erotic content out in the open</Trans></FieldDescription>
                     </FieldContent>
                 </Field>
-                <Field>
-                    <FieldLabel><Trans>Scenes</Trans></FieldLabel>
-                    <TagPicker options={scenes} max={2} placeholder={t`Search scenes...`} value={draft.tags} onChange={tags => set({tags})} />
-                    <FieldDescription><Trans>Pick up to 2 that fit best</Trans></FieldDescription>
-                </Field>
-                <Field>
-                    <FieldLabel><Trans>Features</Trans></FieldLabel>
-                    <TagPicker options={features} descriptions={tagDescriptions} placeholder={t`Search features...`} value={draft.tags} onChange={tags => set({tags})} />
-                    <FieldDescription><Trans>Tap everything your venue offers</Trans></FieldDescription>
-                </Field>
-                <Field>
-                    <FieldLabel><Trans>Games</Trans></FieldLabel>
-                    <TagPicker options={games} descriptions={tagDescriptions} placeholder={t`Search games...`} value={draft.tags} onChange={tags => set({tags})} />
-                    <FieldDescription><Trans>Anything guests can join in on</Trans></FieldDescription>
-                </Field>
+                <FieldSet disabled={!can(VenuePermission.EditTags)} className="gap-5">
+                    <Field>
+                        <FieldLabel><Trans>Scenes</Trans></FieldLabel>
+                        <TagPicker options={scenes} max={2} placeholder={t`Search scenes...`} value={draft.tags} onChange={tags => set({tags})} />
+                        <FieldDescription><Trans>Pick up to 2 that fit best</Trans></FieldDescription>
+                    </Field>
+                    <Field>
+                        <FieldLabel><Trans>Features</Trans></FieldLabel>
+                        <TagPicker options={features} descriptions={tagDescriptions} placeholder={t`Search features...`} value={draft.tags} onChange={tags => set({tags})} />
+                        <FieldDescription><Trans>Tap everything your venue offers</Trans></FieldDescription>
+                    </Field>
+                    <Field>
+                        <FieldLabel><Trans>Games</Trans></FieldLabel>
+                        <TagPicker options={games} descriptions={tagDescriptions} placeholder={t`Search games...`} value={draft.tags} onChange={tags => set({tags})} />
+                        <FieldDescription><Trans>Anything guests can join in on.</Trans></FieldDescription>
+                    </Field>
 
-                {legacyTags.length > 0 && <Field>
-                    <FieldLabel><Trans>Legacy tags</Trans></FieldLabel>
-                    <div className="flex flex-wrap gap-2">
-                        {legacyTags.map(tag => <Badge key={tag} variant="secondary" className="gap-1 pr-0.5">
-                            {tag}
-                            <Button type="button" variant="ghost" size="icon-xs" aria-label={t`Remove ${tag}`} onClick={() => removeTag(tag)}>
-                                <X />
-                            </Button>
-                        </Badge>)}
-                    </div>
-                    <FieldDescription><Trans>These tags aren't offered anymore, so you can only remove them.</Trans></FieldDescription>
-                </Field>}
+                    {legacyTags.length > 0 && <Field>
+                        <FieldLabel><Trans>Legacy tags</Trans></FieldLabel>
+                        <div className="flex flex-wrap gap-2">
+                            {legacyTags.map(tag => <Badge key={tag} variant="secondary" className="gap-1 pr-0.5">
+                                {tag}
+                                <Button type="button" variant="ghost" size="icon-xs" aria-label={t`Remove ${tag}`} onClick={() => removeTag(tag)}>
+                                    <X />
+                                </Button>
+                            </Badge>)}
+                        </div>
+                        <FieldDescription><Trans>These tags aren't offered anymore, so you can only remove them.</Trans></FieldDescription>
+                    </Field>}
+                </FieldSet>
             </FieldGroup>
         </FieldSet>
 
         <FieldSeparator />
 
-        <FieldSet>
+        <FieldSet disabled={!can(VenuePermission.EditLinks)}>
             <FieldLegend><Trans>Your links</Trans></FieldLegend>
             <FieldDescription>
                 Further information and socials for your venue
@@ -211,20 +199,20 @@ export const VenueForm = ({venue, submitLabel, onSubmit, showManagersControl, ma
 
         <FieldSeparator />
 
-        <FieldSet>
+        <FieldSet disabled={!can(VenuePermission.EditSchedule)}>
             <FieldLegend><Trans>Opening hours</Trans></FieldLegend>
             <FieldDescription><Trans>Your schedule for staffed openings for your venue. </Trans></FieldDescription>
             <FieldGroup>
-                <ScheduleBuilder slots={draft.slots} timeZone={draft.timeZone} onChange={set} />
+                <ScheduleBuilder slots={draft.slots} timeZone={draft.timeZone} unlimited={can(VenuePermission.UnlimitedSchedule)} onChange={set} />
             </FieldGroup>
         </FieldSet>
 
-        {showManagersControl && venue && <>
-          <FieldSeperator />
+        {can(VenuePermission.ViewManagers) && <>
+          <FieldSeparator />
           <FieldSet>
               <FieldLegend><Trans>Managers</Trans></FieldLegend>
               <FieldGroup>
-                  <ManagersField venueId={venue.id} editable={managersEditable ?? false} value={draft.managers} onChange={managers => set({managers})} />
+                  <ManagersField venueId={venue?.id} editable={can(VenuePermission.EditManagers)} value={draft.managers} onChange={managers => set({managers})} />
               </FieldGroup>
           </FieldSet>
         </>}

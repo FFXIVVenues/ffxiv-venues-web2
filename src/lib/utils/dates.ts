@@ -19,7 +19,7 @@ export function toCalendarDate(date: Date, timeZone?: string): string {
     return date.toLocaleDateString("en-CA", {timeZone});
 }
 
-function weeksBetween(from: string, to: string): number {
+export function weeksBetween(from: string, to: string): number {
     return Math.round((Date.parse(to) - Date.parse(from)) / (1000 * 60 * 60 * 24 * 7));
 }
 
@@ -28,7 +28,7 @@ export function nextOpeningDate(commencing: string, timeZone: string, day: Day, 
     return upcomingDates(day).map(date => toCalendarDate(date)).find(date => date >= start && weeksBetween(start, date) % everyWeeks === 0) ?? start;
 }
 
-function offsetOf(date: Date, timeZone: string): string {
+export function offsetOf(date: Date, timeZone: string): string {
     return new Intl.DateTimeFormat("en-US", {timeZone, timeZoneName: "longOffset"}).format(date).split("GMT")[1] || "+00:00";
 }
 

@@ -37,7 +37,7 @@ export const BannerPicker = ({current, value, onChange}: {
 
     return <Field data-invalid={unreadable}>
         <FieldLabel htmlFor="venue-banner"><Trans>Banner image</Trans></FieldLabel>
-        <label htmlFor="venue-banner" className="flex aspect-2/1 w-full cursor-pointer items-center justify-center overflow-hidden rounded-md border border-dashed border-input bg-input/30 text-muted-foreground transition-colors hover:border-ring hover:text-foreground">
+        <label htmlFor="venue-banner" className="flex aspect-2/1 w-full cursor-pointer items-center justify-center overflow-hidden rounded-md border border-dashed border-input bg-input/30 text-muted-foreground transition-colors hover:border-ring hover:text-foreground in-[fieldset:disabled]:pointer-events-none in-[fieldset:disabled]:opacity-50">
             {shown
                 ? <img src={shown} alt={t`Banner preview`} className="h-full w-full object-cover" />
                 : <span className="flex flex-col items-center gap-2 text-sm font-medium">
