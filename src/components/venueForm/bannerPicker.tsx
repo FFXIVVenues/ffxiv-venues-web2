@@ -15,9 +15,10 @@ const toBanner = async (file: File) => {
     return canvas.convertToBlob({type: "image/webp", quality: 1});
 };
 
-export const BannerPicker = ({current, value, onChange}: {
+export const BannerPicker = ({current, value, disabled, onChange}: {
     current?: string;
     value: Blob | null;
+    disabled?: boolean;
     onChange: (banner: Blob) => void;
 }) => {
     const {t} = useLingui();
@@ -37,17 +38,21 @@ export const BannerPicker = ({current, value, onChange}: {
 
     return <Field data-invalid={unreadable}>
         <FieldLabel htmlFor="venue-banner"><Trans>Banner image</Trans></FieldLabel>
-        <label htmlFor="venue-banner" className="flex aspect-2/1 w-full cursor-pointer items-center justify-center overflow-hidden rounded-md border border-dashed border-input bg-input/30 text-muted-foreground transition-colors hover:border-ring hover:text-foreground in-[fieldset:disabled]:pointer-events-none in-[fieldset:disabled]:opacity-50">
+        <label htmlFor="venue-banner" aria-label={disabled ? t`Banner image` : shown ? t`Change banner image` : t`Choose a banner image`} aria-disabled={disabled} className="flex aspect-2/1 w-full cursor-pointer items-center justify-center overflow-hidden rounded-md border border-dashed border-input bg-input/30 text-muted-foreground transition-colors hover:border-ring hover:text-foreground aria-disabled:pointer-events-none aria-disabled:opacity-50">
             {shown
                 ? <img src={shown} alt={t`Banner preview`} className="h-full w-full object-cover" />
                 : <span className="flex flex-col items-center gap-2 text-sm font-medium">
                     <ImageUp className="size-7" />
-                    <Trans>Click to choose an image</Trans>
+                    {disabled ? <Trans>No banner image</Trans> : <Trans>Click to choose an image</Trans>}
                 </span>
             }
         </label>
-        <input id="venue-banner" type="file" accept="image/*" className="sr-only" onChange={e => pick(e.target.files?.[0])} />
-        <FieldDescription><Trans>Any image works; banners are 600x300 and scaling and cropping will be handled for you</Trans></FieldDescription>
+        <input id="venue-banner" type="file" accept="image/*" disabled={disabled} className="sr-only" onChange={e => pick(e.target.files?.[0])} />
+        <FieldDescription>
+            {disabled
+                ? <Trans>You don't have permission to change the banner</Trans>
+                : <Trans>Any image works; banners are 600x300 and scaling and cropping will be handled for you</Trans>}
+        </FieldDescription>
         {unreadable && <FieldError><Trans>I couldn't read that image. Try a PNG, JPEG or WebP.</Trans></FieldError>}
     </Field>;
 };

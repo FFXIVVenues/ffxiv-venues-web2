@@ -51,10 +51,7 @@ export const VenueForm = ({venue, initialManagers, permissions, submitLabel, onS
                 Your promotional pieces
             </FieldDescription>
             <FieldGroup>
-                <BannerPicker current={venue?.banner ?? undefined} value={draft.banner} onChange={banner => set({banner})} />
-              {/*<FieldSet disabled={!can(VenuePermission.EditBanner)}>*/}
-              {/*  <BannerPicker current={venue?.banner ?? undefined} value={draft.banner} onChange={banner => set({banner})} />*/}
-              {/*</FieldSet>*/}
+                <BannerPicker current={venue?.banner ?? undefined} value={draft.banner} disabled={!can(VenuePermission.EditBanner)} onChange={banner => set({banner})} />
                 <Field>
                     <FieldLabel htmlFor="venue-name"><Trans>Venue name</Trans></FieldLabel>
                     <Input id="venue-name" required disabled={!can(VenuePermission.EditName)} value={draft.name} onChange={e => set({name: e.target.value})} placeholder={t`What's your venue called?`} />
